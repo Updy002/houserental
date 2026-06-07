@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Beciye – Buy, Sell & Rent Homes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Playfair Display', 'serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            primary: { DEFAULT: '#1a3c5e', light: '#2a5585', dark: '#0f2438' },
+            accent: { DEFAULT: '#e8a04b', light: '#f0b96b', dark: '#c8842e' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'DM Sans', sans-serif; transition: background 0.3s, color 0.3s; }
+    body.dark { background: #0f172a; color: #e2e8f0; }
+    body.dark .bg-gray-50 { background: #0f172a !important; }
+    body.dark .bg-white { background: #1e293b !important; }
+    body.dark .text-gray-800 { color: #f1f5f9 !important; }
+    body.dark .text-gray-600 { color: #cbd5e1 !important; }
+    body.dark .text-gray-500 { color: #94a3b8 !important; }
+    body.dark .text-gray-400 { color: #64748b !important; }
+    body.dark .text-gray-700 { color: #e2e8f0 !important; }
+    body.dark .border-gray-200 { border-color: #334155 !important; }
+    body.dark .bg-gray-50 { background: #1e293b !important; }
+    body.dark .shadow-md, body.dark .shadow-sm, body.dark .shadow-xl { box-shadow: 0 4px 20px rgba(0,0,0,0.4) !important; }
+    .hero-bg {
+      background: linear-gradient(135deg, #0f2438 0%, #1a3c5e 50%, #2a5585 100%);
+    }
+    .card-hover { transition: transform 0.2s ease, box-shadow 0.2s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.15); }
+    .fade-in { animation: fadeIn 0.4s ease; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-overlay { animation: fadeIn 0.2s ease; }
+  </style>
+</head>
+<body class="bg-gray-50 font-body">
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState, useEffect } = React;
+
+// ─── DATA ───────────────────────────────────────────────────────────────────
+const properties = [
+  // ── FOR SALE ──
+  { id:1,  title:"Modern Villa – Hodan District", type:"sale", price:320000, rent:null, beds:4, baths:3, sqft:2400, location:"Hodan, Mogadishu", img:"https://images.unsplash.com/photo-1568605114967-8130f3a36994?w=600&q=80", badge:"For Sale", featured:true, somali:false },
+  { id:3,  title:"Luxury Penthouse – Bondhere", type:"sale", price:580000, rent:null, beds:5, baths:4, sqft:3800, location:"Bondhere, Mogadishu", img:"https://images.unsplash.com/photo-1613977257363-707ba9348227?w=600&q=80", badge:"For Sale", featured:false, somali:false },
+  { id:6,  title:"Beachfront Dream Home – Abdiaziz", type:"sale", price:950000, rent:null, beds:6, baths:5, sqft:5200, location:"Abdiaziz, Mogadishu", img:"https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=600&q=80", badge:"For Sale", featured:true, somali:false },
+  { id:7,  title:"Gated Townhouse – Hodan", type:"sale", price:210000, rent:null, beds:3, baths:2, sqft:1800, location:"Hodan, Mogadishu", img:"https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80", badge:"For Sale", featured:false, somali:false },
+  { id:9,  title:"Spacious Family Villa – Dharkenley", type:"sale", price:275000, rent:null, beds:5, baths:3, sqft:3100, location:"Dharkenley, Mogadishu", img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80", badge:"For Sale", featured:true, somali:false },
+  { id:10, title:"Executive Home – KM4 Zone", type:"sale", price:430000, rent:null, beds:4, baths:3, sqft:2700, location:"KM4, Mogadishu", img:"https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600&q=80", badge:"For Sale", featured:false, somali:false },
+  { id:11, title:"Traditional Somali Aqal House", type:"sale", price:85000, rent:null, beds:3, baths:1, sqft:1200, location:"Afgooye, Lower Shabelle", img:"https://images.unsplash.com/photo-1591474200742-8e512e6f98f8?w=600&q=80", badge:"For Sale", featured:true, somali:true },
+  { id:12, title:"Somali Courtyard Home – Kismayo", type:"sale", price:120000, rent:null, beds:4, baths:2, sqft:1900, location:"Kismayo, Jubaland", img:"https://images.unsplash.com/photo-1584738766473-61c083514bf4?w=600&q=80", badge:"For Sale", featured:false, somali:true },
+  { id:13, title:"Stone Heritage Villa – Berbera", type:"sale", price:160000, rent:null, beds:4, baths:2, sqft:2100, location:"Berbera, Somaliland", img:"https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80", badge:"For Sale", featured:true, somali:true },
+  { id:14, title:"Hilltop Residence – Hargeisa", type:"sale", price:195000, rent:null, beds:5, baths:3, sqft:2600, location:"Hargeisa, Somaliland", img:"https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=600&q=80", badge:"For Sale", featured:false, somali:true },
+  { id:15, title:"Port-View Home – Bosaso", type:"sale", price:145000, rent:null, beds:3, baths:2, sqft:1700, location:"Bosaso, Puntland", img:"https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=600&q=80", badge:"For Sale", featured:true, somali:true },
+  { id:16, title:"Seaside Villa – Marka", type:"sale", price:230000, rent:null, beds:4, baths:3, sqft:2300, location:"Marka, Lower Shabelle", img:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600&q=80", badge:"For Sale", featured:false, somali:true },
+
+  // ── FOR RENT ──
+  { id:2,  title:"City-View Apartment – Waberi", type:"rent", price:null, rent:1200, beds:2, baths:1, sqft:950,  location:"Waberi, Mogadishu", img:"https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=600&q=80", badge:"For Rent", featured:true, somali:false },
+  { id:4,  title:"Family Home with Garden – Yaqshid", type:"rent", price:null, rent:1800, beds:3, baths:2, sqft:1600, location:"Yaqshid, Mogadishu", img:"https://images.unsplash.com/photo-1570129477492-45c003edd2be?w=600&q=80", badge:"For Rent", featured:false, somali:false },
+  { id:5,  title:"Studio Apartment – Xamar Weyne", type:"rent", price:null, rent:750,  beds:1, baths:1, sqft:480,  location:"Xamar Weyne, Mogadishu", img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?w=600&q=80", badge:"For Rent", featured:true, somali:false },
+  { id:8,  title:"Furnished 2BR – Waberi", type:"rent", price:null, rent:1050, beds:2, baths:1, sqft:820,  location:"Waberi, Mogadishu", img:"https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?w=600&q=80", badge:"For Rent", featured:false, somali:false },
+  { id:17, title:"Modern Flat – Shibis District", type:"rent", price:null, rent:900,  beds:2, baths:1, sqft:780,  location:"Shibis, Mogadishu", img:"https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600&q=80", badge:"For Rent", featured:true, somali:false },
+  { id:18, title:"Spacious 3BR – Karaan", type:"rent", price:null, rent:1400, beds:3, baths:2, sqft:1350, location:"Karaan, Mogadishu", img:"https://images.unsplash.com/photo-1493809842364-78817add7ffb?w=600&q=80", badge:"For Rent", featured:false, somali:false },
+  { id:19, title:"Traditional Somali Compound – Afgooye", type:"rent", price:null, rent:600,  beds:4, baths:2, sqft:2000, location:"Afgooye, Lower Shabelle", img:"https://images.unsplash.com/photo-1591474200742-8e512e6f98f8?w=600&q=80", badge:"For Rent", featured:true, somali:true },
+  { id:20, title:"Furnished Aqal-Style Home – Kismayo", type:"rent", price:null, rent:500,  beds:3, baths:1, sqft:1100, location:"Kismayo, Jubaland", img:"https://images.unsplash.com/photo-1584738766473-61c083514bf4?w=600&q=80", badge:"For Rent", featured:false, somali:true },
+  { id:21, title:"Hargeisa Guest House – City Centre", type:"rent", price:null, rent:800,  beds:4, baths:2, sqft:1800, location:"Hargeisa, Somaliland", img:"https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=600&q=80", badge:"For Rent", featured:true, somali:true },
+  { id:22, title:"Coastal Apartment – Bosaso", type:"rent", price:null, rent:650,  beds:2, baths:1, sqft:900,  location:"Bosaso, Puntland", img:"https://images.unsplash.com/photo-1523217582562-09d0def993a6?w=600&q=80", badge:"For Rent", featured:false, somali:true },
+  { id:23, title:"Beachside Bungalow – Marka", type:"rent", price:null, rent:700,  beds:3, baths:1, sqft:1200, location:"Marka, Lower Shabelle", img:"https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=600&q=80", badge:"For Rent", featured:true, somali:true },
+  { id:24, title:"Garowe Family Home – Puntland", type:"rent", price:null, rent:550,  beds:4, baths:2, sqft:1600, location:"Garowe, Puntland", img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=600&q=80", badge:"For Rent", featured:false, somali:true },
+];
+
+const stats = [
+  { label:"Properties Listed", value:"1,240+" },
+  { label:"Happy Families", value:"3,500+" },
+  { label:"Cities Covered", value:"12" },
+  { label:"Years Experience", value:"8+" },
+];
+
+// ─── SIGN IN MODAL ───────────────────────────────────────────────────────────
+function SignInModal({ onClose, dark }) {
+  const [form, setForm] = useState({ email:"", password:"" });
+  const [done, setDone] = useState(false);
+  if (done) return (
+    <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 modal-overlay" onClick={onClose}>
+      <div className={`rounded-2xl p-8 max-w-sm w-full text-center shadow-2xl ${dark ? "bg-slate-800 text-white" : "bg-white"}`} onClick={e=>e.stopPropagation()}>
+        <div className="text-5xl mb-3">✅</div>
+        <h2 className="font-display text-xl font-bold mb-2">Welcome back!</h2>
+        <p className={`text-sm mb-5 ${dark ? "text-slate-300" : "text-gray-500"}`}>You've signed in successfully.</p>
+        <button onClick={onClose} className="bg-primary hover:bg-primary-light text-white px-6 py-2 rounded-xl font-semibold text-sm transition-colors">Continue</button>
+      </div>
+    </div>
+  );
+  return (
+    <div className="fixed inset-0 bg-black/60 z-[100] flex items-center justify-center p-4 modal-overlay" onClick={onClose}>
+      <div className={`rounded-2xl shadow-2xl max-w-sm w-full overflow-hidden fade-in ${dark ? "bg-slate-800" : "bg-white"}`} onClick={e=>e.stopPropagation()}>
+        {/* Header */}
+        <div className="hero-bg px-6 py-8 text-center">
+          <span className="text-4xl">🏠</span>
+          <h2 className="font-display text-2xl font-bold text-white mt-2">Sign In to Beciye</h2>
+          <p className="text-blue-200 text-xs mt-1">Welcome back! Please enter your details.</p>
+        </div>
+        {/* Form */}
+        <div className="p-6 flex flex-col gap-4">
+          <div>
+            <label className={`text-xs font-semibold uppercase tracking-wide mb-1 block ${dark ? "text-slate-400" : "text-gray-500"}`}>Email</label>
+            <input type="email" required value={form.email} onChange={e=>setForm({...form,email:e.target.value})}
+              className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-200 text-gray-800"}`}
+              placeholder="you@example.com"/>
+          </div>
+          <div>
+            <label className={`text-xs font-semibold uppercase tracking-wide mb-1 block ${dark ? "text-slate-400" : "text-gray-500"}`}>Password</label>
+            <input type="password" required value={form.password} onChange={e=>setForm({...form,password:e.target.value})}
+              className={`w-full border rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary ${dark ? "bg-slate-700 border-slate-600 text-white placeholder-slate-400" : "border-gray-200 text-gray-800"}`}
+              placeholder="••••••••"/>
+          </div>
+          <div className="flex items-center justify-between">
+            <label className={`flex items-center gap-2 text-xs ${dark ? "text-slate-300" : "text-gray-500"}`}>
+              <input type="checkbox" className="rounded"/> Remember me
+            </label>
+            <button className="text-xs text-accent hover:underline">Forgot password?</button>
+          </div>
+          <button onClick={()=>{ if(form.email&&form.password) setDone(true); }}
+            className="bg-primary hover:bg-primary-light text-white py-3 rounded-xl font-semibold text-sm transition-colors">
+            Sign In
+          </button>
+          <p className={`text-center text-xs ${dark ? "text-slate-400" : "text-gray-400"}`}>
+            Don't have an account? <button className="text-accent hover:underline font-medium">Sign Up</button>
+          </p>
+        </div>
+        {/* Close */}
+        <button onClick={onClose} className="absolute top-3 right-4 text-white/70 hover:text-white text-xl font-bold">✕</button>
+      </div>
+    </div>
+  );
+}
+
+// ─── NAVBAR ─────────────────────────────────────────────────────────────────
+function Navbar({ page, setPage, dark, setDark, onSignIn }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const links = ["Home","Properties","Sell","About","Contact"];
+  return (
+    <nav className="bg-primary sticky top-0 z-50 shadow-lg">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex items-center justify-between h-16">
+          {/* Logo */}
+          <button onClick={()=>setPage("Home")} className="flex items-center gap-2">
+            <span className="text-accent text-2xl">🏠</span>
+            <span className="font-display text-white text-xl font-bold">Beciye</span>
+          </button>
+          {/* Desktop Links */}
+          <div className="hidden md:flex items-center gap-1">
+            {links.map(l=>(
+              <button key={l} onClick={()=>setPage(l)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors
+                  ${page===l ? "bg-accent text-white" : "text-blue-200 hover:text-white hover:bg-primary-light"}`}>
+                {l}
+              </button>
+            ))}
+          </div>
+          {/* CTA */}
+          <div className="hidden md:flex items-center gap-2">
+            {/* Dark / Light Toggle */}
+            <button onClick={()=>setDark(!dark)}
+              className="flex items-center gap-1 px-3 py-2 rounded-lg text-sm font-medium text-blue-200 hover:text-white hover:bg-primary-light transition-colors"
+              title={dark ? "Switch to Light" : "Switch to Dark"}>
+              {dark ? "☀️" : "🌙"}
+              <span className="hidden sm:inline">{dark ? "Light" : "Dark"}</span>
+            </button>
+            <button onClick={onSignIn} className="text-blue-200 hover:text-white text-sm font-medium transition-colors border border-blue-300/40 px-3 py-2 rounded-lg hover:bg-primary-light">
+              Sign In
+            </button>
+            <button className="bg-accent hover:bg-accent-light text-white px-4 py-2 rounded-lg text-sm font-semibold transition-colors">
+              List Property
+            </button>
+          </div>
+          {/* Mobile Menu Button */}
+          <div className="md:hidden flex items-center gap-2">
+            <button onClick={()=>setDark(!dark)} className="text-blue-200 hover:text-white p-2 text-lg">{dark ? "☀️" : "🌙"}</button>
+            <button className="text-white p-2" onClick={()=>setMenuOpen(!menuOpen)}>
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {menuOpen
+                  ? <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
+                  : <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16"/>}
+              </svg>
+            </button>
+          </div>
+        </div>
+        {/* Mobile Menu */}
+        {menuOpen && (
+          <div className="md:hidden pb-4 flex flex-col gap-1">
+            {links.map(l=>(
+              <button key={l} onClick={()=>{setPage(l);setMenuOpen(false)}}
+                className={`px-4 py-2 rounded-lg text-sm font-medium text-left transition-colors
+                  ${page===l ? "bg-accent text-white" : "text-blue-200 hover:bg-primary-light hover:text-white"}`}>
+                {l}
+              </button>
+            ))}
+            <button onClick={()=>{onSignIn();setMenuOpen(false)}}
+              className="px-4 py-2 rounded-lg text-sm font-medium text-left text-blue-200 hover:bg-primary-light hover:text-white transition-colors">
+              Sign In
+            </button>
+          </div>
+        )}
+      </div>
+    </nav>
+  );
+}
+
+// ─── BADGE ──────────────────────────────────────────────────────────────────
+function Badge({ text }) {
+  const isRent = text === "For Rent";
+  return (
+    <span className={`px-3 py-1 rounded-full text-xs font-semibold
+      ${isRent ? "bg-green-100 text-green-700" : "bg-blue-100 text-blue-700"}`}>
+      {text}
+    </span>
+  );
+}
+
+// ─── PROPERTY CARD ──────────────────────────────────────────────────────────
+function PropertyCard({ p, onView }) {
+  const [saved, setSaved] = useState(false);
+  return (
+    <div className="bg-white rounded-2xl overflow-hidden shadow-md card-hover fade-in">
+      {/* Image */}
+      <div className="relative">
+        <img src={p.img} alt={p.title} className="w-full h-52 object-cover"/>
+        <div className="absolute top-3 left-3 flex gap-1 flex-wrap">
+          <Badge text={p.badge}/>
+          {p.somali && <span className="px-2 py-1 rounded-full text-xs font-semibold bg-yellow-100 text-yellow-700">🇸🇴 Somali</span>}
+        </div>
+        <button onClick={()=>setSaved(!saved)}
+          className="absolute top-3 right-3 bg-white p-2 rounded-full shadow hover:scale-110 transition-transform">
+          <svg className={`w-4 h-4 ${saved ? "fill-red-500 stroke-red-500" : "fill-none stroke-gray-400"}`}
+            viewBox="0 0 24 24" strokeWidth={2}>
+            <path strokeLinecap="round" strokeLinejoin="round"
+              d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+          </svg>
+        </button>
+      </div>
+      {/* Info */}
+      <div className="p-5">
+        <div className="flex items-start justify-between gap-2 mb-1">
+          <h3 className="font-display text-gray-800 font-semibold text-base leading-snug">{p.title}</h3>
+        </div>
+        <p className="text-gray-500 text-sm flex items-center gap-1 mb-3">
+          <svg className="w-3.5 h-3.5 text-accent" fill="currentColor" viewBox="0 0 20 20">
+            <path fillRule="evenodd" d="M5.05 4.05a7 7 0 119.9 9.9L10 18.9l-4.95-4.95a7 7 0 010-9.9zM10 11a2 2 0 100-4 2 2 0 000 4z" clipRule="evenodd"/>
+          </svg>
+          {p.location}
+        </p>
+        {/* Stats */}
+        <div className="flex gap-4 text-gray-500 text-xs mb-4 border-t border-gray-100 pt-3">
+          <span className="flex items-center gap-1">🛏 {p.beds} beds</span>
+          <span className="flex items-center gap-1">🚿 {p.baths} baths</span>
+          <span className="flex items-center gap-1">📐 {p.sqft.toLocaleString()} sqft</span>
+        </div>
+        {/* Price + CTA */}
+        <div className="flex items-center justify-between">
+          <div>
+            {p.type==="sale"
+              ? <span className="text-primary font-display font-bold text-lg">${p.price.toLocaleString()}</span>
+              : <span className="text-primary font-display font-bold text-lg">${p.rent.toLocaleString()}<span className="text-sm font-body font-normal text-gray-400">/mo</span></span>}
+          </div>
+          <button onClick={()=>onView(p)}
+            className="bg-primary hover:bg-primary-light text-white text-sm px-4 py-2 rounded-lg font-medium transition-colors">
+            View Details
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── MODAL ──────────────────────────────────────────────────────────────────
+function Modal({ p, onClose }) {
+  if (!p) return null;
+  return (
+    <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4" onClick={onClose}>
+      <div className="bg-white rounded-2xl max-w-2xl w-full overflow-hidden shadow-2xl fade-in" onClick={e=>e.stopPropagation()}>
+        <div className="relative">
+          <img src={p.img} alt={p.title} className="w-full h-64 object-cover"/>
+          <button onClick={onClose} className="absolute top-3 right-3 bg-white rounded-full p-2 shadow hover:bg-gray-100 transition-colors">
+            <svg className="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12"/>
+            </svg>
+          </button>
+          <div className="absolute top-3 left-3"><Badge text={p.badge}/></div>
+        </div>
+        <div className="p-6">
+          <h2 className="font-display text-2xl font-bold text-gray-800 mb-1">{p.title}</h2>
+          <p className="text-gray-500 text-sm flex items-center gap-1 mb-4">📍 {p.location}</p>
+          <div className="grid grid-cols-3 gap-4 bg-gray-50 rounded-xl p-4 mb-5">
+            <div className="text-center"><div className="text-xl">🛏</div><div className="text-sm text-gray-500">{p.beds} Bedrooms</div></div>
+            <div className="text-center"><div className="text-xl">🚿</div><div className="text-sm text-gray-500">{p.baths} Bathrooms</div></div>
+            <div className="text-center"><div className="text-xl">📐</div><div className="text-sm text-gray-500">{p.sqft.toLocaleString()} sqft</div></div>
+          </div>
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs text-gray-400 uppercase tracking-wide">Price</p>
+              {p.type==="sale"
+                ? <p className="font-display text-2xl font-bold text-primary">${p.price.toLocaleString()}</p>
+                : <p className="font-display text-2xl font-bold text-primary">${p.rent.toLocaleString()}<span className="text-sm font-body font-normal text-gray-400">/month</span></p>}
+            </div>
+            <div className="flex gap-3">
+              <button className="border border-primary text-primary hover:bg-primary hover:text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors">
+                Contact Agent
+              </button>
+              <button className="bg-accent hover:bg-accent-light text-white px-4 py-2 rounded-lg font-medium text-sm transition-colors">
+                {p.type==="sale" ? "Buy Now" : "Rent Now"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── SEARCH BAR ─────────────────────────────────────────────────────────────
+function SearchBar({ filter, setFilter, search, setSearch }) {
+  return (
+    <div className="bg-white rounded-2xl shadow-xl p-4 flex flex-col sm:flex-row gap-3 max-w-3xl mx-auto -mt-8 relative z-10">
+      <input
+        type="text"
+        placeholder="Search by location or title…"
+        value={search}
+        onChange={e=>setSearch(e.target.value)}
+        className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+      />
+      <select
+        value={filter}
+        onChange={e=>setFilter(e.target.value)}
+        className="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary">
+        <option value="all">All Types</option>
+        <option value="sale">For Sale</option>
+        <option value="rent">For Rent</option>
+      </select>
+    </div>
+  );
+}
+
+// ─── HOME PAGE ───────────────────────────────────────────────────────────────
+function HomePage({ setPage }) {
+  const featured = properties.filter(p=>p.featured);
+  const [modal, setModal] = useState(null);
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+
+  const shown = featured.filter(p=>{
+    const matchType = filter==="all" || p.type===filter;
+    const matchSearch = p.title.toLowerCase().includes(search.toLowerCase()) || p.location.toLowerCase().includes(search.toLowerCase());
+    return matchType && matchSearch;
+  });
+
+  return (
+    <div>
+      {/* Hero */}
+      <section className="hero-bg text-white py-20 px-4">
+        <div className="max-w-4xl mx-auto text-center">
+          <span className="bg-accent/20 text-accent text-xs font-semibold px-3 py-1 rounded-full uppercase tracking-wide">
+            Trusted Property Platform
+          </span>
+          <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-bold mt-4 mb-4 leading-tight">
+            Find Your Perfect<br/>
+            <span className="text-accent">Dream Home</span>
+          </h1>
+          <p className="text-blue-200 text-lg max-w-xl mx-auto mb-10">
+            Buy, sell, or rent properties with confidence. Browse thousands of listings across Mogadishu and beyond.
+          </p>
+          <div className="flex flex-wrap justify-center gap-4">
+            <button onClick={()=>setPage("Properties")}
+              className="bg-accent hover:bg-accent-light text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors shadow-lg">
+              Browse Properties
+            </button>
+            <button onClick={()=>setPage("Sell")}
+              className="border border-white/40 hover:bg-white/10 text-white px-8 py-3 rounded-xl font-semibold text-sm transition-colors">
+              List My Property
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* Search */}
+      <div className="px-4">
+        <SearchBar filter={filter} setFilter={setFilter} search={search} setSearch={setSearch}/>
+      </div>
+
+
+      {/* Featured */}
+      <section className="max-w-7xl mx-auto px-4 py-12">
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h2 className="font-display text-3xl font-bold text-gray-800">Featured Properties</h2>
+            <p className="text-gray-500 text-sm mt-1">Handpicked listings just for you</p>
+          </div>
+          <button onClick={()=>setPage("Properties")}
+            className="text-primary hover:text-primary-light text-sm font-semibold flex items-center gap-1 transition-colors">
+            View all →
+          </button>
+        </div>
+        {shown.length === 0
+          ? <div className="text-center py-16 text-gray-400">No properties match your search.</div>
+          : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {shown.map(p=><PropertyCard key={p.id} p={p} onView={setModal}/>)}
+            </div>}
+      </section>
+
+      {/* Why Us */}
+      <section className="bg-gray-100 py-16 px-4">
+        <div className="max-w-5xl mx-auto text-center mb-10">
+          <h2 className="font-display text-3xl font-bold text-gray-800">Why Choose Beciye?</h2>
+        </div>
+        <div className="max-w-5xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-6">
+          {[
+            { icon:"🔒", title:"Verified Listings", desc:"Every property is manually verified by our team before being listed." },
+            { icon:"💬", title:"24/7 Support", desc:"Our agents are always available to guide you through every step." },
+            { icon:"💰", title:"Best Price Guarantee", desc:"We negotiate the best deals so you don't have to." },
+          ].map(f=>(
+            <div key={f.title} className="bg-white rounded-2xl p-6 text-center shadow-sm card-hover">
+              <div className="text-4xl mb-3">{f.icon}</div>
+              <h3 className="font-display text-lg font-semibold text-gray-800 mb-2">{f.title}</h3>
+              <p className="text-gray-500 text-sm">{f.desc}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* CTA Banner */}
+      <section className="hero-bg text-white py-14 px-4 text-center">
+        <h2 className="font-display text-3xl font-bold mb-3">Ready to Find Your Home?</h2>
+        <p className="text-blue-200 mb-6 max-w-md mx-auto text-sm">Join thousands of families who found their dream home through Beciye.</p>
+        <button onClick={()=>setPage("Contact")}
+          className="bg-accent hover:bg-accent-light text-white px-8 py-3 rounded-xl font-semibold transition-colors">
+          Get Started Today
+        </button>
+      </section>
+
+      {modal && <Modal p={modal} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+}
+
+// ─── PROPERTIES PAGE ─────────────────────────────────────────────────────────
+function PropertiesPage() {
+  const [filter, setFilter] = useState("all");
+  const [search, setSearch] = useState("");
+  const [sort, setSort] = useState("default");
+  const [somaliOnly, setSomaliOnly] = useState(false);
+  const [modal, setModal] = useState(null);
+
+  let list = properties.filter(p=>{
+    const matchType = filter==="all" || p.type===filter;
+    const matchSearch = p.title.toLowerCase().includes(search.toLowerCase()) || p.location.toLowerCase().includes(search.toLowerCase());
+    const matchSomali = !somaliOnly || p.somali===true;
+    return matchType && matchSearch && matchSomali;
+  });
+
+  if (sort==="price-asc") list = [...list].sort((a,b)=>(a.price||a.rent)-(b.price||b.rent));
+  if (sort==="price-desc") list = [...list].sort((a,b)=>(b.price||b.rent)-(a.price||a.rent));
+
+  return (
+    <div className="max-w-7xl mx-auto px-4 py-10">
+      <div className="mb-8">
+        <h1 className="font-display text-3xl font-bold text-gray-800">All Properties</h1>
+        <p className="text-gray-500 text-sm mt-1">{list.length} properties found</p>
+      </div>
+      {/* Filters */}
+      <div className="flex flex-col sm:flex-row gap-3 mb-6">
+        <input
+          type="text"
+          placeholder="Search location or title…"
+          value={search}
+          onChange={e=>setSearch(e.target.value)}
+          className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+        />
+        <select value={filter} onChange={e=>setFilter(e.target.value)}
+          className="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary/30">
+          <option value="all">All Types</option>
+          <option value="sale">For Sale</option>
+          <option value="rent">For Rent</option>
+        </select>
+        <select value={sort} onChange={e=>setSort(e.target.value)}
+          className="border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary/30">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low → High</option>
+          <option value="price-desc">Price: High → Low</option>
+        </select>
+      </div>
+      {/* Type + Somali Tabs */}
+      <div className="flex flex-wrap gap-2 mb-8">
+        {["all","sale","rent"].map(t=>(
+          <button key={t} onClick={()=>{setFilter(t);setSomaliOnly(false)}}
+            className={`px-5 py-2 rounded-full text-sm font-medium transition-colors
+              ${filter===t && !somaliOnly ? "bg-primary text-white" : "bg-white border border-gray-200 text-gray-600 hover:border-primary hover:text-primary"}`}>
+            {t==="all" ? "All" : t==="sale" ? "For Sale" : "For Rent"}
+          </button>
+        ))}
+        <button onClick={()=>setSomaliOnly(!somaliOnly)}
+          className={`px-5 py-2 rounded-full text-sm font-medium transition-colors flex items-center gap-1
+            ${somaliOnly ? "bg-accent text-white" : "bg-white border border-gray-200 text-gray-600 hover:border-accent hover:text-accent"}`}>
+          🇸🇴 Somali Homes
+        </button>
+      </div>
+      {list.length === 0
+        ? <div className="text-center py-20 text-gray-400 text-lg">No properties found.</div>
+        : <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {list.map(p=><PropertyCard key={p.id} p={p} onView={setModal}/>)}
+          </div>}
+      {modal && <Modal p={modal} onClose={()=>setModal(null)}/>}
+    </div>
+  );
+}
+
+// ─── SELL PAGE ───────────────────────────────────────────────────────────────
+function SellPage() {
+  const [form, setForm] = useState({ name:"", email:"", phone:"", title:"", type:"sale", price:"", location:"", desc:"" });
+  const [submitted, setSubmitted] = useState(false);
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    setSubmitted(true);
+  };
+
+  if (submitted) return (
+    <div className="max-w-md mx-auto px-4 py-24 text-center fade-in">
+      <div className="text-6xl mb-4">✅</div>
+      <h2 className="font-display text-2xl font-bold text-gray-800 mb-2">Listing Submitted!</h2>
+      <p className="text-gray-500 text-sm mb-6">Our team will review and publish your listing within 24 hours.</p>
+      <button onClick={()=>setSubmitted(false)}
+        className="bg-primary text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-primary-light transition-colors">
+        Submit Another
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="max-w-2xl mx-auto px-4 py-12">
+      <div className="mb-8">
+        <h1 className="font-display text-3xl font-bold text-gray-800">List Your Property</h1>
+        <p className="text-gray-500 text-sm mt-1">Fill in the details below and our team will handle the rest.</p>
+      </div>
+      <div className="bg-white rounded-2xl shadow-md p-8">
+        <form onSubmit={handleSubmit} className="flex flex-col gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Full Name</label>
+              <input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                placeholder="Your full name"/>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Email</label>
+              <input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                placeholder="email@example.com"/>
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Phone Number</label>
+            <input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              placeholder="+252 ..."/>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Property Title</label>
+            <input required value={form.title} onChange={e=>setForm({...form,title:e.target.value})}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              placeholder="e.g. Modern 3BR Villa in Hodan"/>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Listing Type</label>
+              <select value={form.type} onChange={e=>setForm({...form,type:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm text-gray-600 focus:outline-none focus:ring-2 focus:ring-primary/30">
+                <option value="sale">For Sale</option>
+                <option value="rent">For Rent</option>
+              </select>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">
+                {form.type==="sale" ? "Sale Price ($)" : "Monthly Rent ($)"}
+              </label>
+              <input required type="number" value={form.price} onChange={e=>setForm({...form,price:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                placeholder="0"/>
+            </div>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Location</label>
+            <input required value={form.location} onChange={e=>setForm({...form,location:e.target.value})}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+              placeholder="District, City"/>
+          </div>
+          <div>
+            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Description</label>
+            <textarea rows={4} value={form.desc} onChange={e=>setForm({...form,desc:e.target.value})}
+              className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
+              placeholder="Describe your property…"/>
+          </div>
+          <button type="submit"
+            className="bg-primary hover:bg-primary-light text-white py-3 rounded-xl font-semibold text-sm transition-colors">
+            Submit Listing
+          </button>
+        </form>
+      </div>
+    </div>
+  );
+}
+
+// ─── ABOUT PAGE ──────────────────────────────────────────────────────────────
+function AboutPage() {
+  const team = [
+    { name:"Mohamed Abdi Mohamed", role:"CEO & Founder", emoji:"👨‍💼", id:"C1230526", highlight:true },
+    { name:"Abdirahman Hussein Mohamed", role:"Head of Sales", emoji:"👨‍💻", id:"C1230592", highlight:false },
+    { name:"Ibrahim Abdirahman Mohamed", role:"Lead Developer", emoji:"🧑‍💻", id:"C1230552", highlight:false },
+    { name:"Abukar Abdi Abdulle", role:"Property Analyst", emoji:"📊", id:"C1230700", highlight:false },
+    { name:"Qasim Abdirashid Aweis", role:"Marketing Manager", emoji:"📣", id:"C1230658", highlight:false },
+  ];
+  return (
+    <div>
+      <div className="hero-bg text-white py-16 px-4 text-center">
+        <h1 className="font-display text-4xl font-bold mb-3">About NestFinder</h1>
+        <p className="text-blue-200 max-w-xl mx-auto text-sm">
+          Somalia's most trusted real estate platform, connecting buyers, sellers, and renters since 2017.
+        </p>
+      </div>
+      <div className="max-w-5xl mx-auto px-4 py-14">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center mb-16">
+          <div>
+            <h2 className="font-display text-2xl font-bold text-gray-800 mb-4">Our Mission</h2>
+            <p className="text-gray-600 text-sm leading-relaxed mb-4">
+              We believe everyone deserves a safe, comfortable home. NestFinder was built to make property transactions simple, transparent, and fair for everyone — from first-time buyers to experienced investors.
+            </p>
+            <p className="text-gray-600 text-sm leading-relaxed">
+              With over 1,200 verified listings and a team of dedicated agents, we're here every step of the way.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            {stats.map(s=>(
+              <div key={s.label} className="bg-primary text-white rounded-2xl p-5 text-center">
+                <p className="font-display text-2xl font-bold text-accent">{s.value}</p>
+                <p className="text-blue-200 text-xs mt-1">{s.label}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <h2 className="font-display text-2xl font-bold text-gray-800 text-center mb-8">Meet the Team</h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-5">
+          {team.map(m=>(
+            <div key={m.name} className={`rounded-2xl p-5 text-center shadow-sm card-hover ${m.highlight ? "bg-primary text-white ring-2 ring-accent" : "bg-white"}`}>
+              <div className="text-5xl mb-3">{m.emoji}</div>
+              <p className={`font-semibold text-sm ${m.highlight ? "text-white" : "text-gray-800"}`}>{m.name}</p>
+              <p className={`text-xs mt-1 ${m.highlight ? "text-accent" : "text-gray-400"}`}>{m.role}</p>
+              <p className={`text-xs mt-1 font-mono ${m.highlight ? "text-blue-200" : "text-gray-300"}`}>{m.id}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── CONTACT PAGE ────────────────────────────────────────────────────────────
+function ContactPage() {
+  const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({ name:"", email:"", msg:"" });
+
+  if (sent) return (
+    <div className="max-w-md mx-auto px-4 py-24 text-center fade-in">
+      <div className="text-6xl mb-4">📨</div>
+      <h2 className="font-display text-2xl font-bold text-gray-800 mb-2">Message Sent!</h2>
+      <p className="text-gray-500 text-sm">We'll get back to you within 24 hours.</p>
+      <button onClick={()=>setSent(false)} className="mt-6 bg-primary text-white px-6 py-3 rounded-xl font-semibold text-sm hover:bg-primary-light transition-colors">
+        Send Another
+      </button>
+    </div>
+  );
+
+  return (
+    <div className="max-w-5xl mx-auto px-4 py-12">
+      <div className="mb-8 text-center">
+        <h1 className="font-display text-3xl font-bold text-gray-800">Contact Us</h1>
+        <p className="text-gray-500 text-sm mt-1">We'd love to hear from you. Our team responds within 24 hours.</p>
+      </div>
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+        {/* Info */}
+        <div className="flex flex-col gap-5">
+          {[
+            { icon:"📍", label:"Address", val:"Hodan District, Mogadishu, Somalia" },
+            { icon:"📞", label:"Phone", val:"+252 61 234 5678" },
+            { icon:"📧", label:"Email", val:"hello@nestfinder.so" },
+            { icon:"🕐", label:"Working Hours", val:"Sun–Thu, 8:00 AM – 6:00 PM" },
+          ].map(c=>(
+            <div key={c.label} className="bg-white rounded-xl p-4 flex items-start gap-4 shadow-sm">
+              <span className="text-2xl">{c.icon}</span>
+              <div>
+                <p className="text-xs text-gray-400 uppercase tracking-wide font-semibold">{c.label}</p>
+                <p className="text-gray-700 text-sm mt-0.5">{c.val}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+        {/* Form */}
+        <div className="bg-white rounded-2xl shadow-md p-6">
+          <form onSubmit={e=>{e.preventDefault();setSent(true)}} className="flex flex-col gap-4">
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Name</label>
+              <input required value={form.name} onChange={e=>setForm({...form,name:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                placeholder="Your name"/>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Email</label>
+              <input required type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary"
+                placeholder="email@example.com"/>
+            </div>
+            <div>
+              <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">Message</label>
+              <textarea rows={5} required value={form.msg} onChange={e=>setForm({...form,msg:e.target.value})}
+                className="w-full border border-gray-200 rounded-xl px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary resize-none"
+                placeholder="How can we help you?"/>
+            </div>
+            <button type="submit"
+              className="bg-primary hover:bg-primary-light text-white py-3 rounded-xl font-semibold text-sm transition-colors">
+              Send Message
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── FOOTER ──────────────────────────────────────────────────────────────────
+function Footer({ setPage }) {
+  return (
+    <footer className="bg-primary-dark text-blue-200 mt-16 pt-12 pb-6 px-4">
+      <div className="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
+        <div>
+          <div className="flex items-center gap-2 mb-3">
+            <span className="text-accent text-2xl">🏠</span>
+            <span className="font-display text-white text-lg font-bold">Beciye</span>
+          </div>
+          <p className="text-sm leading-relaxed">Somalia's trusted platform for buying, selling, and renting homes.</p>
+        </div>
+        <div>
+          <p className="text-white font-semibold text-sm mb-3">Quick Links</p>
+          <div className="flex flex-col gap-2 text-sm">
+            {["Home","Properties","Sell","About","Contact"].map(l=>(
+              <button key={l} onClick={()=>setPage(l)}
+                className="text-left text-blue-300 hover:text-white transition-colors">
+                {l}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <p className="text-white font-semibold text-sm mb-3">Contact</p>
+          <div className="flex flex-col gap-2 text-sm">
+            <span>📍 Hodan, Mogadishu</span>
+            <span>📞 +252 61 234 5678</span>
+            <span>📧 hello@nestfinder.so</span>
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-white/10 pt-5 text-center text-xs text-blue-400">
+        © 2025 Beciye. Built with React + Tailwind CSS · Chapter 6 Project · Jamhuriya University
+      </div>
+    </footer>
+  );
+}
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+function App() {
+  const [page, setPage] = useState("Home");
+  const [dark, setDark] = useState(false);
+  const [showSignIn, setShowSignIn] = useState(false);
+
+  useEffect(() => {
+    document.body.classList.toggle("dark", dark);
+  }, [dark]);
+
+  const pages = {
+    Home: <HomePage setPage={setPage}/>,
+    Properties: <PropertiesPage/>,
+    Sell: <SellPage/>,
+    About: <AboutPage/>,
+    Contact: <ContactPage/>,
+  };
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {showSignIn && <SignInModal onClose={()=>setShowSignIn(false)} dark={dark}/>}
+      <Navbar page={page} setPage={setPage} dark={dark} setDark={setDark} onSignIn={()=>setShowSignIn(true)}/>
+      <main className="flex-1 fade-in">
+        {pages[page] || <HomePage setPage={setPage}/>}
+      </main>
+      <Footer setPage={setPage}/>
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(<App/>);
+</script>
+</body>
+</html>
